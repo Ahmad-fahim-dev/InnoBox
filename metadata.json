@@ -1,0 +1,6 @@
+{
+  "name": "InnoBox",
+  "description": "Research and innovation consultancy partnering with academic researchers, businesses, and innovators to turn ambitious ideas into meaningful solutions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
