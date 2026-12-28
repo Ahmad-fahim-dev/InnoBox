@@ -1,42 +1,40 @@
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
 import BackToTopButton from '@/components/BackToTopButton';
 import { NAV_LINKS, SERVICES, SITE_INFO } from '@/lib/innobox-data';
 
+/** Quiet multi-column footer; rows stack on small widths, 44 px targets. */
 export default function Footer() {
   return (
-    <footer className="border-t border-white/12 bg-[#050505] text-white">
-      <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
+    <footer className="border-t border-separator bg-bg-2">
+      <div className="mx-auto max-w-[1100px] px-4 py-16 sm:px-5 lg:py-20">
+        <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
           {/* Brand column */}
           <div className="lg:col-span-5">
             <Link
               href="/"
               aria-label="InnoBox Home"
-              className="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3478E5]"
+              className="inline-flex min-h-[44px] items-center"
             >
               <BrandLogo />
             </Link>
-            <p className="mt-6 max-w-sm text-[15px] leading-[1.65] text-[#B8B8B8]">
+            <p className="prose-measure mt-6 text-[0.9375rem] leading-relaxed text-label-2">
               {SITE_INFO.shortDescription}
             </p>
-            <p className="mt-6 text-[13px] text-[#8A8A8A]">
+            <p className="mt-6 text-[0.8125rem] leading-relaxed text-label-2">
               Collaborating with the next generation of innovators and educators.
             </p>
           </div>
 
           {/* Navigation column */}
           <div className="lg:col-span-2">
-            <h2 className="text-[12px] font-medium tracking-[0.04em] text-[#8A8A8A]">
-              Navigation
-            </h2>
-            <ul className="mt-5 flex flex-col gap-3">
-              {NAV_LINKS.filter((l) => l.href !== '/#approach').map((link) => (
+            <h2 className="text-[0.8125rem] font-semibold text-label-2">Navigation</h2>
+            <ul className="mt-3 flex flex-col">
+              {NAV_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-[14px] text-[#B8B8B8] transition-colors duration-200 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3478E5]"
+                    className="-mx-2 flex min-h-[44px] items-center text-[0.9375rem] text-label-2 transition-colors duration-150 hover:text-label"
                   >
                     {link.label}
                   </Link>
@@ -45,7 +43,7 @@ export default function Footer() {
               <li>
                 <Link
                   href="/#approach"
-                  className="text-[14px] text-[#B8B8B8] transition-colors duration-200 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3478E5]"
+                  className="-mx-2 flex min-h-[44px] items-center text-[0.9375rem] text-label-2 transition-colors duration-150 hover:text-label"
                 >
                   Our Approach
                 </Link>
@@ -55,15 +53,13 @@ export default function Footer() {
 
           {/* Services column */}
           <div className="lg:col-span-2">
-            <h2 className="text-[12px] font-medium tracking-[0.04em] text-[#8A8A8A]">
-              Services
-            </h2>
-            <ul className="mt-5 flex flex-col gap-3">
+            <h2 className="text-[0.8125rem] font-semibold text-label-2">Services</h2>
+            <ul className="mt-3 flex flex-col">
               {SERVICES.map((service) => (
                 <li key={service.id}>
                   <Link
                     href={`/services#${service.id}`}
-                    className="text-[14px] text-[#B8B8B8] transition-colors duration-200 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3478E5]"
+                    className="-mx-2 flex min-h-[44px] items-center text-[0.9375rem] text-label-2 transition-colors duration-150 hover:text-label"
                   >
                     {service.shortTitle}
                   </Link>
@@ -72,43 +68,35 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Verified Contact column */}
+          {/* Contact column */}
           <div className="lg:col-span-3">
-            <h2 className="text-[12px] font-medium tracking-[0.04em] text-[#8A8A8A]">
-              Contact
-            </h2>
-            <div className="mt-5 flex flex-col gap-4 text-[14px] leading-[1.6] text-[#B8B8B8]">
+            <h2 className="text-[0.8125rem] font-semibold text-label-2">Contact</h2>
+            <div className="mt-3 flex flex-col gap-4 text-[0.9375rem] leading-relaxed text-label-2">
               <a
                 href={`mailto:${SITE_INFO.email}`}
-                className="group inline-flex w-fit items-center gap-1.5 text-white transition-colors hover:text-[#4B8CF0] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3478E5]"
+                className="inline-flex min-h-[44px] w-fit items-center text-accent-text underline-offset-2 hover:underline"
               >
-                <span>{SITE_INFO.email}</span>
-                <ArrowUpRight
-                  className="h-3.5 w-3.5 text-[#8A8A8A] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#4B8CF0]"
-                  aria-hidden="true"
-                />
+                {SITE_INFO.email}
               </a>
               <div>
-                <p className="text-[12px] text-[#8A8A8A]">Opening hours</p>
-                <p className="tabular-nums text-[#B8B8B8]">{SITE_INFO.hours}</p>
+                <p className="text-[0.8125rem] text-label-2">Opening hours</p>
+                <p className="tabular-nums">{SITE_INFO.hours}</p>
               </div>
               <div>
-                <p className="text-[12px] text-[#8A8A8A]">Registered office</p>
-                <address className="not-italic text-[#B8B8B8]">
-                  {SITE_INFO.registeredOffice}
-                </address>
+                <p className="text-[0.8125rem] text-label-2">Registered office</p>
+                <address className="not-italic">{SITE_INFO.registeredOffice}</address>
               </div>
             </div>
           </div>
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-16 flex flex-col gap-4 border-t border-white/12 pt-8 text-[13px] text-[#8A8A8A] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 flex flex-col gap-3 border-t border-separator pt-6 text-[0.8125rem] text-label-2 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {SITE_INFO.copyrightYear} {SITE_INFO.legalName}. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-6">
-            <p className="text-[#8A8A8A]">Research &amp; Innovation Consultancy · United Kingdom</p>
+            <p>Research &amp; Innovation Consultancy · United Kingdom</p>
             <BackToTopButton />
           </div>
         </div>

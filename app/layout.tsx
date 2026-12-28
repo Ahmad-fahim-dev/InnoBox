@@ -1,31 +1,21 @@
-import type { Metadata } from 'next';
-import { Manrope, IBM_Plex_Mono } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import MotionProvider from '@/components/MotionProvider';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-
-const manrope = Manrope({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-manrope',
-  display: 'swap',
-});
-
-const ibmPlexMono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-ibm-plex-mono',
-  display: 'swap',
-});
+import { getSiteUrl } from '@/lib/site-url';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: 'InnoBox — Where Research Meets Innovation',
     template: '%s | InnoBox',
   },
   description:
     'InnoBox partners with academic researchers, businesses, and innovators to transform ambitious ideas into meaningful solutions through research, technology, and collaboration.',
+  alternates: {
+    canonical: '/',
+  },
   openGraph: {
     title: 'InnoBox — Where Research Meets Innovation',
     description:
@@ -33,31 +23,45 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_GB',
     siteName: 'InnoBox',
+    url: '/',
+    images: [
+      {
+        url: '/images/og.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Researchers, engineers, and innovation consultants collaborating around a conference table',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'InnoBox — Where Research Meets Innovation',
     description:
       'Research and innovation consultancy serving academic and industry researchers across the UK and beyond.',
+    images: ['/images/og.jpg'],
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f2f2f7' },
+    { media: '(prefers-color-scheme: dark)', color: '#000000' },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={`${manrope.variable} ${ibmPlexMono.variable}`}>
-      <body
-        suppressHydrationWarning
-        className="min-h-screen bg-black font-sans text-white antialiased"
-      >
+    <html lang="en-GB">
+      <body suppressHydrationWarning className="min-h-screen bg-bg font-sans text-label antialiased">
         <MotionProvider>
           <a
             href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-[#3478E5] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-accent-fill focus:px-4 focus:py-2 focus:text-[0.9375rem] focus:font-semibold focus:text-white"
           >
             Skip to main content
           </a>
           <Navbar />
-          <main id="main-content" className="min-h-screen bg-black">
+          <main id="main-content" className="min-h-screen bg-bg">
             {children}
           </main>
           <Footer />
