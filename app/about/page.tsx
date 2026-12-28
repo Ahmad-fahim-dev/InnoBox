@@ -24,18 +24,15 @@ export default function AboutPage() {
       />
 
       {/* Editorial story + prism render */}
-      <section className="bg-[#0A0A0A] py-20 lg:py-32">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+      <section className="bg-bg-grouped py-20 lg:py-28">
+        <div className="mx-auto max-w-[1100px] px-4 sm:px-5">
           <div className="grid grid-cols-1 items-stretch gap-12 lg:grid-cols-12 lg:gap-16">
             <Reveal className="flex flex-col justify-between lg:col-span-6">
               <div>
-                <p className="font-mono text-[12px] tracking-[0.08em] text-[#3478E5]">
-                  Who We Are
-                </p>
-                <h2 className="mt-5 text-[clamp(2rem,3.6vw,3.1rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-white text-balance">
+                <h2 className="max-w-[24ch] text-balance text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.1] tracking-[-0.015em] text-label">
                   Experienced researchers and innovators dedicated to lasting impact.
                 </h2>
-                <div className="mt-6 space-y-5 text-[16px] leading-[1.72] text-[#B8B8B8]">
+                <div className="prose-measure mt-6 space-y-5 text-[1.0625rem] leading-[1.55] text-label-2">
                   <p>
                     At InnoBox, we provide comprehensive research and innovation
                     services tailored to the specific goals of academic
@@ -56,13 +53,13 @@ export default function AboutPage() {
                 </div>
               </div>
 
-              <div className="mt-10 grid grid-cols-1 gap-6 border-t border-white/12 pt-8 sm:grid-cols-2">
+              <div className="mt-10 grid grid-cols-1 gap-6 border-t border-separator pt-8 sm:grid-cols-2">
                 {ABOUT_HIGHLIGHTS.map((item) => (
                   <div key={item.title}>
-                    <h3 className="text-[16px] font-semibold text-white">
+                    <h3 className="text-[1.0625rem] font-semibold text-label">
                       {item.title}
                     </h3>
-                    <p className="mt-1.5 text-[14px] leading-[1.6] text-[#B8B8B8]">
+                    <p className="prose-measure mt-1.5 text-[0.9375rem] leading-[1.5] text-label-2">
                       {item.description}
                     </p>
                   </div>
@@ -71,18 +68,14 @@ export default function AboutPage() {
             </Reveal>
 
             <Reveal className="lg:col-span-6">
-              <div className="relative h-full min-h-[360px] w-full overflow-hidden rounded-xl border border-white/12 bg-[#121212] sm:min-h-[460px]">
+              <div className="relative h-full min-h-[360px] w-full overflow-hidden rounded-lg bg-bg-2 sm:min-h-[460px]">
                 <Image
                   src="/images/about-team.jpg"
                   alt="Five experienced academic researchers and senior industry consultants collaborating around a dark research table"
                   fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  sizes="(max-width: 1100px) 100vw, 50vw"
                   referrerPolicy="no-referrer"
                   className="object-cover object-center"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/15"
                 />
               </div>
             </Reveal>
@@ -91,26 +84,26 @@ export default function AboutPage() {
       </section>
 
       {/* Vision & Mission */}
-      <section className="border-t border-white/10 bg-black py-20 lg:py-32">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
+      <section className="bg-bg py-20 lg:py-28">
+        <div className="mx-auto max-w-[1100px] px-4 sm:px-5">
+          <div className="grid grid-cols-1 gap-x-10 gap-y-10 lg:grid-cols-2">
             <Reveal>
-              <div className="h-full border border-white/12 bg-[#111111] p-8 sm:p-12">
-                <p className="font-mono text-[12px] tracking-[0.08em] text-[#3478E5]">
+              <div className="border-t border-separator pt-6">
+                <h2 className="text-[0.9375rem] font-semibold text-label-2">
                   Our Vision
-                </p>
-                <p className="mt-5 text-[clamp(1.5rem,2.6vw,2.25rem)] font-medium leading-[1.28] tracking-[-0.02em] text-white text-balance">
+                </h2>
+                <p className="mt-4 max-w-[32ch] text-balance text-[1.375rem] font-semibold leading-[1.3] tracking-[-0.01em] text-label">
                   To be a leading provider of research and innovation services
                   that help organisations of all sizes achieve their goals.
                 </p>
               </div>
             </Reveal>
             <Reveal delay={0.08}>
-              <div className="h-full border border-white/12 bg-[#111111] p-8 sm:p-12">
-                <p className="font-mono text-[12px] tracking-[0.08em] text-[#3478E5]">
+              <div className="border-t border-separator pt-6">
+                <h2 className="text-[0.9375rem] font-semibold text-label-2">
                   Our Mission
-                </p>
-                <p className="mt-5 text-[clamp(1.5rem,2.6vw,2.25rem)] font-medium leading-[1.28] tracking-[-0.02em] text-white text-balance">
+                </h2>
+                <p className="mt-4 max-w-[34ch] text-balance text-[1.375rem] font-semibold leading-[1.3] tracking-[-0.01em] text-label">
                   To help clients develop new products and services, refine
                   processes, and grow their markets through rigorous research
                   and practical innovation.
@@ -120,12 +113,9 @@ export default function AboutPage() {
           </div>
 
           {/* Values */}
-          <div className="mt-20 border-t border-white/12 pt-16">
+          <div className="mt-20 border-t border-separator pt-16">
             <Reveal>
-              <p className="font-mono text-[12px] tracking-[0.08em] text-[#3478E5]">
-                Our Values
-              </p>
-              <h2 className="mt-4 text-[clamp(2rem,3.6vw,3rem)] font-semibold tracking-[-0.03em] text-white">
+              <h2 className="max-w-[30ch] text-balance text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.1] tracking-[-0.015em] text-label">
                 Principles that guide every engagement.
               </h2>
             </Reveal>
@@ -133,14 +123,11 @@ export default function AboutPage() {
             <div className="mt-12 grid grid-cols-1 gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
               {COMPANY_VALUES.map((value, idx) => (
                 <Reveal key={value.title} delay={idx * 0.05}>
-                  <div className="border-t border-white/15 pt-5">
-                    <span className="font-mono text-[11px] tabular-nums text-[#8A8A8A]">
-                      0{idx + 1}
-                    </span>
-                    <h3 className="mt-3 text-[20px] font-semibold tracking-[-0.015em] text-white">
+                  <div className="border-t border-separator pt-5">
+                    <h3 className="text-[1.0625rem] font-semibold text-label">
                       {value.title}
                     </h3>
-                    <p className="mt-2.5 text-[14px] leading-[1.65] text-[#B8B8B8]">
+                    <p className="mt-2.5 text-[0.9375rem] leading-[1.5] text-label-2">
                       {value.description}
                     </p>
                   </div>
@@ -152,46 +139,35 @@ export default function AboutPage() {
       </section>
 
       {/* Brief services index */}
-      <section className="border-t border-white/10 bg-[#0A0A0A] py-20 lg:py-28">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+      <section className="bg-bg-grouped py-20 lg:py-24">
+        <div className="mx-auto max-w-[1100px] px-4 sm:px-5">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="font-mono text-[12px] tracking-[0.08em] text-[#3478E5]">
-                What We Do
-              </p>
-              <h2 className="mt-4 text-[clamp(2rem,3.6vw,3rem)] font-semibold tracking-[-0.03em] text-white">
+              <h2 className="max-w-[26ch] text-balance text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.1] tracking-[-0.015em] text-label">
                 Six core innovation services.
               </h2>
             </div>
             <Link
               href="/services"
-              className="group inline-flex items-center gap-2 text-[14px] font-medium text-white transition-colors hover:text-[#4B8CF0]"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-2 text-[1.0625rem] font-semibold text-accent-text"
             >
               <span>View full service details</span>
-              <ArrowRight
-                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                aria-hidden="true"
-              />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-x-8 gap-y-0 border-t border-white/12 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-12 grid grid-cols-1 gap-x-8 border-t border-separator sm:grid-cols-2 lg:grid-cols-3">
             {SERVICES.map((service) => (
               <Link
                 key={service.id}
                 href={`/services#${service.id}`}
-                className="group flex items-baseline justify-between gap-4 border-b border-white/12 py-6 transition-colors hover:border-[#3478E5]/60"
+                className="group flex min-h-[64px] items-center justify-between gap-4 border-b border-separator py-5"
               >
-                <div className="flex items-baseline gap-4">
-                  <span className="font-mono text-[12px] tabular-nums text-[#8A8A8A]">
-                    {service.number}
-                  </span>
-                  <span className="text-[16px] font-medium text-white transition-colors group-hover:text-[#4B8CF0]">
-                    {service.title}
-                  </span>
-                </div>
+                <span className="text-[1.0625rem] font-medium text-label transition-colors duration-150 group-hover:text-accent-text">
+                  {service.title}
+                </span>
                 <ArrowRight
-                  className="h-3.5 w-3.5 shrink-0 text-[#8A8A8A] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#4B8CF0]"
+                  className="h-4 w-4 shrink-0 text-label-3 transition-colors duration-150 group-hover:text-accent-text"
                   aria-hidden="true"
                 />
               </Link>

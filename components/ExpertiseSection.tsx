@@ -2,69 +2,64 @@ import Image from 'next/image';
 import Reveal from '@/components/Reveal';
 import { EXPERTISE_AREAS } from '@/lib/innobox-data';
 
+/** Expertise: wide 2×2 cards on desktop, single column on phones; focus areas as small chips. */
 export default function ExpertiseSection() {
   return (
     <section
       id="expertise"
       aria-labelledby="expertise-heading"
-      className="scroll-mt-20 border-t border-white/10 bg-[#050505] py-24 lg:py-36"
+      className="scroll-mt-24 bg-bg py-20 lg:py-28"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1100px] px-4 sm:px-5">
         <Reveal>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-7">
-              <p className="font-mono text-[12px] tracking-[0.08em] text-[#3478E5]">
-                Areas of Expertise
-              </p>
-              <h2
-                id="expertise-heading"
-                className="mt-5 text-[clamp(2.25rem,4.6vw,4.25rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-white text-balance"
-              >
-                Research depth paired with real-world execution.
-              </h2>
-            </div>
-            <p className="max-w-[44ch] text-[15px] leading-[1.68] text-[#B7B7B7] lg:col-span-5 lg:justify-self-end lg:text-[16px]">
-              Four core disciplines combining academic investigation, modern
-              engineering labs, and evidence-based evaluation.
-            </p>
-          </div>
+          <h2
+            id="expertise-heading"
+            className="max-w-[28ch] text-balance text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.1] tracking-[-0.015em] text-label"
+          >
+            Research depth paired with real-world execution.
+          </h2>
+          <p className="prose-measure mt-4 text-[1.0625rem] leading-[1.5] text-label-2">
+            Four core disciplines combining academic investigation, modern
+            engineering labs, and evidence-based evaluation.
+          </p>
         </Reveal>
 
-        {/* Rich 2×2 editorial photo & 3D grid */}
-        <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:mt-20 lg:gap-8">
+        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:mt-14 lg:gap-8">
           {EXPERTISE_AREAS.map((area) => (
-            <Reveal key={area.number}>
-              <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-white/12 bg-[#121212] transition-colors duration-150 hover:border-white/30 hover:bg-[#161616]">
-                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/10 bg-black">
+            <Reveal key={area.number} className="h-full">
+              <article className="flex h-full flex-col overflow-hidden rounded-lg bg-bg-cell">
+                <div className="relative aspect-[16/10] w-full bg-bg-2">
                   <Image
                     src={area.image}
                     alt={area.imageAlt}
                     fill
-                    sizes="(max-width: 768px) 100vw, 50vw"
+                    sizes="(max-width: 768px) 100vw, 550px"
                     referrerPolicy="no-referrer"
-                    className="object-cover object-center transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                    className="object-cover object-center"
                   />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"
-                  />
-                  <span className="absolute bottom-4 left-5 font-mono text-[12px] tabular-nums tracking-[0.06em] text-white/90">
-                    {area.number} — {area.imageCaption}
-                  </span>
                 </div>
 
-                <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
-                  <div>
-                    <h3 className="text-[clamp(1.6rem,2.4vw,2.2rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-white">
-                      {area.title}
-                    </h3>
-                    <p className="mt-3.5 max-w-[50ch] text-[15px] leading-[1.68] text-[#B7B7B7]">
-                      {area.description}
-                    </p>
-                  </div>
+                <div className="flex flex-1 flex-col p-6 sm:p-7">
+                  <h3 className="text-[1.375rem] font-bold leading-[1.2] tracking-[-0.01em] text-label">
+                    {area.title}
+                  </h3>
+                  <p className="prose-measure mt-3 text-[1.0625rem] leading-[1.5] text-label-2">
+                    {area.description}
+                  </p>
 
-                  <p className="mt-6 border-t border-white/10 pt-4 font-mono text-[12px] tracking-[0.02em] text-[#8A8A8A]">
-                    {area.focusAreas.join('  ·  ')}
+                  {/* Focus areas as small text chips */}
+                  <ul className="mt-6 flex flex-wrap gap-2" aria-label="Focus areas">
+                    {area.focusAreas.map((focus) => (
+                      <li
+                        key={focus}
+                        className="inline-flex items-center rounded-pill bg-fill-2 px-3 py-1.5 text-[0.8125rem] font-medium text-label-2"
+                      >
+                        {focus}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-6 text-[0.8125rem] text-label-2">
+                    {area.imageCaption}
                   </p>
                 </div>
               </article>

@@ -5,30 +5,22 @@ import { motion } from 'motion/react';
 interface RevealProps {
   children: React.ReactNode;
   delay?: number;
-  y?: number;
   className?: string;
 }
 
 /**
- * Zero-delay, compositor-only entrance wrapper.
- * Content remains readable at all scroll speeds (never blank while scrolling up or down)
- * with a crisp 220ms vertical settle triggered ahead of the viewport fold.
+ * Brief entrance settle: 0.3 s, standard easing, triggered ahead of the fold.
+ * Nearly-transparent start so content never appears to pop or hide
+ * (motion.md › Providing feedback: brevity; content must not wait on motion).
+ * MotionConfig reducedMotion="user" in MotionProvider strips the transform.
  */
-export default function Reveal({
-  children,
-  y = 10,
-  className = '',
-}: RevealProps) {
+export default function Reveal({ children, delay = 0, className = '' }: RevealProps) {
   return (
     <motion.div
-      initial={{ opacity: 0.96, y }}
+      initial={{ opacity: 0.94, y: 8 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 'some', margin: '0px 0px 100px 0px' }}
-      transition={{
-        duration: 0.22,
-        delay: 0,
-        ease: [0.22, 1, 0.36, 1],
-      }}
+      viewport={{ once: true, amount: 'some', margin: '0px 0px 80px 0px' }}
+      transition={{ duration: 0.3, delay, ease: [0.32, 0.72, 0, 1] }}
       className={className}
     >
       {children}

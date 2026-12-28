@@ -3,40 +3,33 @@
 import { motion } from 'motion/react';
 
 interface PageHeaderProps {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   description: string;
 }
 
-export default function PageHeader({ eyebrow, title, description }: PageHeaderProps) {
+/**
+ * Interior page opener: large title + short description only.
+ * No glow, no eyebrow that repeats the page name (design decision —
+ * the title already names the page; Simplicity principle).
+ */
+export default function PageHeader({ title, description }: PageHeaderProps) {
   return (
-    <section className="relative overflow-hidden border-b border-white/10 bg-black pb-12 pt-28 sm:pb-16 sm:pt-32 lg:pb-20 lg:pt-36">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-[6%] h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle_at_center,rgba(52,120,229,0.14)_0%,rgba(52,120,229,0.04)_42%,transparent_72%)]"
-      />
-      <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        <motion.p
-          initial={{ opacity: 0.92, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-          className="font-mono text-[12px] tracking-[0.08em] text-[#3478E5]"
-        >
-          {eyebrow}
-        </motion.p>
+    <section className="bg-bg pb-12 pt-28 sm:pb-16 sm:pt-36 lg:pb-20">
+      <div className="mx-auto max-w-[1100px] px-4 sm:px-5">
         <motion.h1
           initial={{ opacity: 0.94, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-4 max-w-5xl text-[clamp(2.35rem,4.6vw,4.15rem)] font-semibold leading-[1.03] tracking-[-0.035em] text-white text-balance"
+          transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
+          className="max-w-[24ch] text-balance text-[clamp(2.5rem,5.5vw,4.25rem)] font-bold leading-[1.08] tracking-[-0.02em] text-label"
         >
           {title}
         </motion.h1>
         <motion.p
           initial={{ opacity: 0.94, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-5 max-w-[62ch] text-[16px] leading-[1.65] text-[#B8B8B8] sm:text-[18px]"
+          transition={{ duration: 0.3, delay: 0.05, ease: [0.32, 0.72, 0, 1] }}
+          className="prose-measure mt-5 text-[1.0625rem] leading-[1.5] text-label-2 sm:text-[1.125rem]"
         >
           {description}
         </motion.p>
