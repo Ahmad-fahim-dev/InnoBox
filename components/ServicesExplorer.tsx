@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
@@ -8,33 +8,69 @@ import Reveal from '@/components/Reveal';
 import ServiceBlueprint from '@/components/ServiceBlueprint';
 import { SERVICES } from '@/lib/innobox-data';
 
+/**
+ * Service directory with a pill filter (web-build.md › Components: one
+ * prominent choice, 44 px hit areas). Pills use aria-pressed because they
+ * filter a list — not tabs, so no tablist/tabpanel roles
+ * (controls.md › Best practices; disclosure-controls.md › Best practices).
+ */
 export default function ServicesExplorer() {
   const [selectedId, setSelectedId] = useState<string>('all');
+
+  // Footer and card links point at /services#<id>; if such a link is used
+  // while a filter hides the target, reset the filter and scroll to it.
+  // Next.js Link navigations update the URL with pushState, which fires
+  // neither hashchange nor popstate, so same-page hash links are handled on
+  // click; popstate covers back/forward navigation.
+  useEffect(() => {
+    const onHashLinkClick = (event: MouseEvent) => {
+      const anchor = (event.target as HTMLElement | null)?.closest('a');
+      if (!anchor || !anchor.hash) return;
+      if (anchor.pathname !== window.location.pathname) return;
+      if (!SERVICES.some((service) => `#${service.id}` === anchor.hash)) return;
+      setSelectedId('all');
+      // Scroll after the unfiltered list has rendered.
+      requestAnimationFrame(() => {
+        document
+          .getElementById(anchor.hash.slice(1))
+          ?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      });
+    };
+    const onPopState = () => setSelectedId('all');
+    document.addEventListener('click', onHashLinkClick);
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      document.removeEventListener('click', onHashLinkClick);
+      window.removeEventListener('popstate', onPopState);
+    };
+  }, []);
 
   const visibleServices =
     selectedId === 'all' ? SERVICES : SERVICES.filter((s) => s.id === selectedId);
 
+  const pillBase =
+    'inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-pill px-4 text-[0.9375rem] font-semibold transition-[background-color,color,transform,opacity] duration-150 active:scale-[0.97] active:opacity-85';
+
   return (
     <section
       aria-label="Service directory"
-      className="bg-black py-16 lg:py-24"
+      className="bg-bg py-16 lg:py-24"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        {/* Interactive filter bar */}
+      <div className="mx-auto max-w-[1100px] px-4 sm:px-5">
+        {/* Filter pills */}
         <div
-          role="tablist"
+          role="group"
           aria-label="Filter services"
-          className="flex gap-2 overflow-x-auto border-b border-white/12 pb-5"
+          className="flex flex-wrap gap-2"
         >
           <button
             type="button"
-            role="tab"
-            aria-selected={selectedId === 'all'}
+            aria-pressed={selectedId === 'all'}
             onClick={() => setSelectedId('all')}
-            className={`shrink-0 whitespace-nowrap px-4 py-2.5 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3478E5] ${
+            className={`${pillBase} ${
               selectedId === 'all'
-                ? 'bg-white text-black'
-                : 'border border-white/15 text-[#B8B8B8] hover:border-white/35 hover:text-white'
+                ? 'bg-accent-fill text-white'
+                : 'bg-fill-2 text-label'
             }`}
           >
             All Services ({SERVICES.length})
@@ -45,57 +81,48 @@ export default function ServicesExplorer() {
               <button
                 key={service.id}
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-pressed={active}
                 onClick={() => setSelectedId(service.id)}
-                className={`shrink-0 whitespace-nowrap px-4 py-2.5 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3478E5] ${
+                className={`${pillBase} ${
                   active
-                    ? 'bg-[#3478E5] text-white'
-                    : 'border border-white/15 text-[#B8B8B8] hover:border-white/35 hover:text-white'
+                    ? 'bg-accent-fill text-white'
+                    : 'bg-fill-2 text-label'
                 }`}
               >
-                {service.number}. {service.shortTitle}
+                {service.shortTitle}
               </button>
             );
           })}
         </div>
 
         {/* Detailed service chapters */}
-        <div className="divide-y divide-white/12">
-          {visibleServices.map((service, idx) => {
+        <div className="mt-12 divide-y divide-separator lg:mt-16">
+          {visibleServices.map((service) => {
             const article = (
               <article
                 id={service.id}
-                className="group scroll-mt-28 py-16 lg:py-24"
+                className="scroll-mt-28 py-12 first:pt-0 lg:py-16"
               >
                 <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
                   {/* Visual column */}
-                  <div
-                    className={`lg:col-span-5 ${
-                      idx % 2 === 1 ? 'lg:order-2' : 'lg:order-1'
-                    }`}
-                  >
+                  <div className="lg:col-span-5">
                     {service.image ? (
-                      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/12 bg-[#0B0B0B] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-bg-2">
                         <Image
                           src={service.image}
                           alt={service.imageAlt ?? service.title}
                           fill
-                          sizes="(max-width: 1024px) 100vw, 42vw"
+                          sizes="(max-width: 1100px) 100vw, 45vw"
                           referrerPolicy="no-referrer"
-                          className={`object-cover transition-transform duration-300 ease-out group-hover:scale-[1.025] ${
-                            service.flipImage ? '-scale-x-100 group-hover:-scale-x-[1.025]' : ''
+                          className={`object-cover ${
+                            service.flipImage ? '-scale-x-100' : ''
                           }`}
-                        />
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"
                         />
                       </div>
                     ) : (
-                      <div className="rounded-xl border border-white/12 bg-[#121212] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] sm:p-8">
+                      <div className="rounded-lg bg-bg-cell p-6 sm:p-8">
                         <ServiceBlueprint variant={service.blueprintVariant ?? 'scouting'} />
-                        <p className="mt-5 text-[13px] leading-[1.6] text-[#8A8A8A]">
+                        <p className="prose-measure mt-5 text-[0.9375rem] leading-[1.5] text-label-2">
                           {service.audience}
                         </p>
                       </div>
@@ -103,34 +130,27 @@ export default function ServicesExplorer() {
                   </div>
 
                   {/* Narrative column */}
-                  <div
-                    className={`lg:col-span-7 ${
-                      idx % 2 === 1 ? 'lg:order-1' : 'lg:order-2'
-                    }`}
-                  >
-                    <p className="font-mono text-[13px] tabular-nums tracking-[0.08em] text-[#3478E5]">
-                      Service {service.number}
-                    </p>
-                    <h2 className="mt-4 text-[clamp(1.875rem,3.4vw,3rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-white text-balance">
+                  <div className="lg:col-span-7">
+                    <h2 className="max-w-[26ch] text-balance text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-[1.1] tracking-[-0.015em] text-label">
                       {service.title}
                     </h2>
-                    <p className="mt-5 max-w-[58ch] text-[16px] leading-[1.7] text-[#D4D4D4] sm:text-[17px]">
+                    <p className="prose-measure mt-4 text-[1.0625rem] leading-[1.5] text-label-2">
                       {service.description}
                     </p>
 
-                    <div className="mt-8 border-t border-white/12 pt-7">
-                      <h3 className="font-mono text-[12px] tracking-[0.06em] text-[#8A8A8A]">
+                    <div className="mt-8">
+                      <h3 className="text-[0.9375rem] font-semibold text-label">
                         How We Support You
                       </h3>
                       <ul className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
                         {service.detailPoints.map((point) => (
                           <li
                             key={point}
-                            className="flex items-start gap-3 text-[14px] leading-[1.6] text-[#B7B7B7]"
+                            className="flex items-start gap-3 text-[0.9375rem] leading-[1.5] text-label-2"
                           >
                             <span
                               aria-hidden="true"
-                              className="mt-2 h-[1px] w-3 shrink-0 bg-[#3478E5]"
+                              className="mt-[0.6em] h-px w-3 shrink-0 bg-accent-text"
                             />
                             <span>{point}</span>
                           </li>
@@ -138,22 +158,19 @@ export default function ServicesExplorer() {
                       </ul>
                     </div>
 
-                    <div className="mt-8 flex flex-col gap-5 border-t border-white/12 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                       <div>
-                        <p className="text-[12px] text-[#8A8A8A]">Typical deliverables</p>
-                        <p className="mt-1 text-[13px] text-[#D4D4D4]">
+                        <p className="text-[0.8125rem] text-label-2">Typical deliverables</p>
+                        <p className="mt-1 text-[0.9375rem] text-label">
                           {service.deliverables.join(' · ')}
                         </p>
                       </div>
                       <Link
                         href="/contact"
-                        className="group/btn inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 border border-white/25 px-5 py-2.5 text-[13px] font-semibold text-white transition-all duration-200 hover:border-[#3478E5] hover:bg-[#3478E5]"
+                        className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-md bg-fill-2 px-5 text-[0.9375rem] font-semibold text-accent-text transition-[transform,opacity] duration-150 active:scale-[0.97] active:opacity-85"
                       >
                         <span>Discuss this service</span>
-                        <ArrowRight
-                          className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5"
-                          aria-hidden="true"
-                        />
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </Link>
                     </div>
                   </div>
