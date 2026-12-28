@@ -1,28 +1,60 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { AnimatePresence, motion, useScroll } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
 import { NAV_LINKS } from '@/lib/innobox-data';
 
+/**
+ * Glass navigation bar (liquid-glass.md › Review checklist: glass only on the
+ * floating functional layer). 52–64 px tall, hairline appears on scroll,
+ * one prominent "Let's Talk" button (buttons.md › Style: one or two prominent
+ * buttons per view). Below 900 px it becomes a sheet with 44 px rows.
+ */
 export default function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [openForPath, setOpenForPath] = useState<string | null>(null);
   const menuOpen = openForPath === pathname;
-  const { scrollYProgress } = useScroll();
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 8);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  // Close the sheet and return focus to the toggle. Called from the Esc
+  // handler, the popstate listener (back/forward navigation) and the in-sheet
+  // link clicks below, so every close path restores a known focus anchor.
+  const closeSheet = useCallback(() => {
+    setOpenForPath(null);
+    toggleRef.current?.focus();
+  }, []);
+
+  // Back/forward navigation while the sheet is open.
+  useEffect(() => {
+    window.addEventListener('popstate', closeSheet);
+    return () => window.removeEventListener('popstate', closeSheet);
+  }, [closeSheet]);
+
+  // Esc closes the sheet.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        closeSheet();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen, closeSheet]);
 
   const isLinkActive = (href: string) => {
     if (href === '/') return pathname === '/';
@@ -32,79 +64,67 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-150 ${
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 ${
         scrolled || menuOpen
-          ? 'border-b border-white/12 bg-black/90 backdrop-blur-md'
-          : 'border-b border-transparent bg-gradient-to-b from-black/85 to-transparent'
+          ? 'border-b border-separator bg-glass-bg backdrop-blur-[var(--glass-blur)]'
+          : 'border-b border-transparent bg-transparent'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-8 px-5 sm:px-8 lg:h-[72px] lg:px-12">
-        {/* Zone 1: Brand mark */}
+      <div className="mx-auto flex h-14 max-w-[1100px] items-center justify-between gap-6 px-4 sm:px-5 lg:h-16">
         <Link
           href="/"
           aria-label="InnoBox Home"
-          className="inline-flex shrink-0 items-center py-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3478E5]"
+          className="inline-flex min-h-[44px] shrink-0 items-center"
         >
           <BrandLogo priority />
         </Link>
 
-        {/* Zone 2: Primary navigation */}
-        <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex xl:gap-9">
+        <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
           {NAV_LINKS.map((link) => {
             const active = isLinkActive(link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative shrink-0 whitespace-nowrap py-2 text-[14px] font-medium tracking-[0.01em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3478E5] ${
-                  active ? 'text-white' : 'text-[#B8B8B8] hover:text-white'
+                aria-current={active ? 'page' : undefined}
+                className={`inline-flex min-h-[44px] items-center text-[0.9375rem] font-medium transition-colors duration-150 ${
+                  active ? 'text-label' : 'text-label-2 hover:text-label'
                 }`}
               >
                 {link.label}
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-x-0 bottom-0 h-[1.5px] bg-[#3478E5] transition-opacity duration-150 ${
-                    active ? 'opacity-100' : 'opacity-0'
-                  }`}
-                />
               </Link>
             );
           })}
         </nav>
 
-        {/* Zone 3: Single primary action / mobile toggle */}
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2">
           <Link
             href="/contact"
-            className="hidden shrink-0 items-center gap-2 whitespace-nowrap border border-white/20 bg-white px-5 py-2.5 text-[13px] font-semibold tracking-[0.01em] text-black transition-colors duration-150 hover:border-[#3478E5] hover:bg-[#3478E5] hover:text-white active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3478E5] lg:inline-flex"
+            className="hidden min-h-[44px] items-center gap-2 whitespace-nowrap rounded-md bg-accent-fill px-5 text-[0.9375rem] font-semibold text-white transition-[transform,opacity] duration-150 active:scale-[0.97] active:opacity-85 md:inline-flex"
           >
             <span>Let&apos;s Talk</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
 
           <button
+            ref={toggleRef}
             type="button"
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             onClick={() => setOpenForPath((prev) => (prev === pathname ? null : pathname))}
-            className="inline-flex h-11 w-11 items-center justify-center border border-white/15 text-white transition-colors duration-150 hover:border-white/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3478E5] lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-label transition-colors duration-150 hover:bg-fill-2 md:hidden"
           >
-            {menuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+            {menuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
 
-      {/* Zero-lag 1:1 reading progress indicator */}
-      <motion.div
-        aria-hidden="true"
-        style={{ scaleX: scrollYProgress, transformOrigin: '0% 50%' }}
-        className={`pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] bg-[#3478E5] transition-opacity duration-150 ${
-          scrolled ? 'opacity-90' : 'opacity-0'
-        }`}
-      />
-
-      {/* Mobile navigation drawer */}
+      {/* Mobile navigation sheet */}
       <AnimatePresence>
         {menuOpen && (
           <motion.nav
@@ -113,34 +133,34 @@ export default function Navbar() {
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-            className="border-t border-white/12 bg-black/96 px-5 pb-7 pt-4 backdrop-blur-md sm:px-8 lg:hidden"
+            transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
+            className="border-t border-separator bg-bg-elevated px-4 pb-6 pt-2 sm:px-5 md:hidden"
           >
-            <div className="flex flex-col divide-y divide-white/10">
+            <div className="flex flex-col">
               {NAV_LINKS.map((link) => {
                 const active = isLinkActive(link.href);
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
-                    onClick={() => setOpenForPath(null)}
-                    className={`flex min-h-[48px] items-center justify-between py-3 text-[16px] font-medium transition-colors duration-150 ${
-                      active ? 'text-white' : 'text-[#B8B8B8] hover:text-white'
+                    onClick={closeSheet}
+                    aria-current={active ? 'page' : undefined}
+                    className={`-mx-3 flex min-h-[44px] items-center justify-between rounded-sm px-3 text-[1.0625rem] transition-colors duration-150 ${
+                      active
+                        ? 'bg-fill-2 font-semibold text-accent-text'
+                        : 'text-label hover:bg-fill-2'
                     }`}
                   >
                     <span>{link.label}</span>
-                    {active && (
-                      <span aria-hidden="true" className="h-[2px] w-5 bg-[#3478E5]" />
-                    )}
                   </Link>
                 );
               })}
             </div>
-            <div className="mt-6">
+            <div className="mt-4">
               <Link
                 href="/contact"
-                onClick={() => setOpenForPath(null)}
-                className="flex min-h-[48px] w-full items-center justify-center gap-2 bg-white px-6 py-3 text-[14px] font-semibold text-black transition-colors duration-150 hover:bg-[#3478E5] hover:text-white"
+                onClick={closeSheet}
+                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-accent-fill px-6 text-[1.0625rem] font-semibold text-white transition-[transform,opacity] duration-150 active:scale-[0.97] active:opacity-85"
               >
                 <span>Let&apos;s Talk</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
