@@ -35,10 +35,24 @@ const INITIAL_VALUES: ContactFormValues = {
   message: '',
 };
 
+const FIELD_ORDER: (keyof ContactFormValues)[] = [
+  'name',
+  'email',
+  'organization',
+  'subject',
+  'message',
+];
+
 interface ContactSectionProps {
   compactHeading?: boolean;
 }
 
+/**
+ * Grouped enquiry form (web-build.md › Components: text field 44 px+, 14 px
+ * corners, 17 px text, placeholder in --placeholder; focus accent outline).
+ * All states (idle / sending / success / unconfigured / error) are designed,
+ * never colour-only (web-build.md › Rules of thumb).
+ */
 export default function ContactSection({ compactHeading = false }: ContactSectionProps) {
   const [values, setValues] = useState<ContactFormValues>(INITIAL_VALUES);
   const [honeypot, setHoneypot] = useState('');
@@ -63,6 +77,12 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
     if (!validation.valid) {
       setErrors(validation.errors);
       setSubmitState({ kind: 'idle' });
+      // Move focus to the first invalid field so keyboard and screen-reader
+      // users land directly where the problem is (accessibility.md › Vision).
+      const firstInvalid = FIELD_ORDER.find((field) => validation.errors[field]);
+      if (firstInvalid) {
+        document.getElementById(`contact-${firstInvalid}`)?.focus();
+      }
       return;
     }
 
@@ -103,6 +123,10 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
       if (response.status === 422 && data?.errors) {
         setErrors(data.errors);
         setSubmitState({ kind: 'idle' });
+        const firstInvalid = FIELD_ORDER.find((field) => data.errors?.[field]);
+        if (firstInvalid) {
+          document.getElementById(`contact-${firstInvalid}`)?.focus();
+        }
         return;
       }
 
@@ -156,91 +180,90 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
   };
 
   const inputBase =
-    'w-full border border-white/15 bg-[#0A0A0A] px-4 py-3.5 text-[15px] text-white placeholder:text-[#777777] transition-colors duration-200 focus:border-[#3478E5] focus:outline-none focus:ring-1 focus:ring-[#3478E5]';
+    'w-full min-h-[44px] rounded-md bg-fill-2 px-4 py-2.5 text-[1.0625rem] leading-[1.4] text-label placeholder:text-placeholder transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[color:var(--accent)] focus-visible:outline-offset-0';
+
+  const inputField = (field: keyof ContactFormValues, invalid: boolean) =>
+    `${inputBase} ${invalid ? 'outline outline-1 outline-[color:var(--red)]' : ''}`;
 
   return (
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className={`scroll-mt-20 border-t border-white/10 bg-[#0A0A0A] ${
-        compactHeading ? 'py-14 lg:py-20' : 'py-20 lg:py-32'
+      className={`scroll-mt-20 bg-bg-grouped ${
+        compactHeading ? 'py-14 lg:py-20' : 'py-20 lg:py-28'
       }`}
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-16">
+      <div className="mx-auto max-w-[1100px] px-4 sm:px-5">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left column: verified contact details */}
           <div className="lg:col-span-5">
             <Reveal>
               {compactHeading ? (
-                <>
-                  <p className="font-mono text-[12px] tracking-[0.08em] text-[#3478E5]">
-                    Direct Channels
-                  </p>
-                  <h2
-                    id="contact-heading"
-                    className="mt-4 text-[clamp(1.75rem,2.8vw,2.35rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-white text-balance"
-                  >
-                    Speak directly with our research team.
-                  </h2>
-                </>
+                <h2
+                  id="contact-heading"
+                  className="max-w-[26ch] text-balance text-[clamp(1.75rem,3vw,2.25rem)] font-bold leading-[1.12] tracking-[-0.015em] text-label"
+                >
+                  Speak directly with our research team.
+                </h2>
               ) : (
-                <>
-                  <p className="font-mono text-[12px] tracking-[0.08em] text-[#3478E5]">
-                    Get in Touch
-                  </p>
-                  <h2
-                    id="contact-heading"
-                    className="mt-5 text-[clamp(2.25rem,4.4vw,3.75rem)] font-semibold leading-[1.04] tracking-[-0.035em] text-white text-balance"
-                  >
-                    Let&apos;s Build Something Meaningful.
-                  </h2>
-                </>
+                <h2
+                  id="contact-heading"
+                  className="max-w-[24ch] text-balance text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.1] tracking-[-0.015em] text-label"
+                >
+                  Let&apos;s Build Something Meaningful.
+                </h2>
               )}
-              <p className="mt-6 max-w-[44ch] text-[16px] leading-[1.68] text-[#B8B8B8]">
+              <p className="prose-measure mt-5 text-[1.0625rem] leading-[1.5] text-label-2">
                 Whether you are scoping an early exploratory session, academic
                 collaboration, or full impact assessment, share a brief note and
                 our team will respond directly.
               </p>
 
-              <div className="mt-12 divide-y divide-white/12 border-y border-white/12">
-                <div className="flex items-start gap-4 py-6">
-                  <Mail className="mt-1 h-4 w-4 shrink-0 text-[#3478E5]" aria-hidden="true" />
+              <div className="mt-10 divide-y divide-separator">
+                <div className="flex items-start gap-4 py-5">
+                  <Mail
+                    className="mt-1 h-5 w-5 shrink-0 text-accent-text"
+                    aria-hidden="true"
+                  />
                   <div>
-                    <p className="text-[12px] tracking-[0.04em] text-[#8A8A8A]">
+                    <p className="text-[0.8125rem] font-semibold text-label-2">
                       Direct Email
                     </p>
                     <a
                       href={`mailto:${SITE_INFO.email}`}
-                      className="group mt-1 inline-flex items-center gap-1.5 text-[16px] font-medium text-white transition-colors hover:text-[#4B8CF0]"
+                      className="mt-1 inline-flex min-h-[44px] items-center text-[1.0625rem] font-semibold text-accent-text underline-offset-2 hover:underline"
                     >
                       <span>{SITE_INFO.email}</span>
-                      <ArrowUpRight
-                        className="h-3.5 w-3.5 text-[#8A8A8A] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#4B8CF0]"
-                        aria-hidden="true"
-                      />
+                      <ArrowUpRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
                     </a>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-4 py-6">
-                  <Clock className="mt-1 h-4 w-4 shrink-0 text-[#3478E5]" aria-hidden="true" />
+                <div className="flex items-start gap-4 py-5">
+                  <Clock
+                    className="mt-1 h-5 w-5 shrink-0 text-accent-text"
+                    aria-hidden="true"
+                  />
                   <div>
-                    <p className="text-[12px] tracking-[0.04em] text-[#8A8A8A]">
+                    <p className="text-[0.8125rem] font-semibold text-label-2">
                       Opening Hours
                     </p>
-                    <p className="mt-1 text-[16px] font-medium tabular-nums text-white">
+                    <p className="mt-1 text-[1.0625rem] tabular-nums text-label">
                       {SITE_INFO.hours}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-4 py-6">
-                  <MapPin className="mt-1 h-4 w-4 shrink-0 text-[#3478E5]" aria-hidden="true" />
+                <div className="flex items-start gap-4 py-5">
+                  <MapPin
+                    className="mt-1 h-5 w-5 shrink-0 text-accent-text"
+                    aria-hidden="true"
+                  />
                   <div>
-                    <p className="text-[12px] tracking-[0.04em] text-[#8A8A8A]">
+                    <p className="text-[0.8125rem] font-semibold text-label-2">
                       Registered Office
                     </p>
-                    <address className="mt-1 max-w-[34ch] text-[15px] leading-[1.6] not-italic text-[#D4D4D4]">
+                    <address className="prose-measure mt-1 py-1.5 text-[1.0625rem] not-italic leading-[1.5] text-label-2">
                       {SITE_INFO.registeredOffice}
                     </address>
                   </div>
@@ -251,12 +274,12 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
 
           {/* Right column: validated enquiry form */}
           <div className="lg:col-span-7">
-            <Reveal delay={0.1}>
+            <Reveal delay={0.08}>
               <form
                 onSubmit={handleSubmit}
                 noValidate
                 aria-label="Project enquiry form"
-                className="border border-white/12 bg-[#111111] p-6 sm:p-10 lg:p-12"
+                className="rounded-lg bg-bg-cell p-6 sm:p-10"
               >
                 {/* Honeypot anti-spam field */}
                 <div className="hidden" aria-hidden="true">
@@ -276,9 +299,9 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
                   <div>
                     <label
                       htmlFor="contact-name"
-                      className="mb-2 block text-[13px] font-medium text-[#D4D4D4]"
+                      className="mb-2 block text-[0.9375rem] font-semibold text-label"
                     >
-                      Name <span className="text-[#3478E5]">*</span>
+                      Name <span className="text-accent-text">*</span>
                     </label>
                     <input
                       id="contact-name"
@@ -291,13 +314,13 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
                       placeholder="Your full name"
                       value={values.name}
                       onChange={(e) => handleChange('name', e.target.value)}
-                      className={`${inputBase} ${errors.name ? 'border-red-400/70' : ''}`}
+                      className={inputField('name', Boolean(errors.name))}
                     />
                     {errors.name && (
                       <p
                         id="contact-name-error"
                         role="alert"
-                        className="mt-2 text-[13px] text-red-300"
+                        className="mt-2 text-[0.9375rem] leading-[1.4] text-red-text"
                       >
                         {errors.name}
                       </p>
@@ -307,9 +330,9 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
                   <div>
                     <label
                       htmlFor="contact-email"
-                      className="mb-2 block text-[13px] font-medium text-[#D4D4D4]"
+                      className="mb-2 block text-[0.9375rem] font-semibold text-label"
                     >
-                      Email <span className="text-[#3478E5]">*</span>
+                      Email <span className="text-accent-text">*</span>
                     </label>
                     <input
                       id="contact-email"
@@ -322,13 +345,13 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
                       placeholder="you@organisation.co.uk"
                       value={values.email}
                       onChange={(e) => handleChange('email', e.target.value)}
-                      className={`${inputBase} ${errors.email ? 'border-red-400/70' : ''}`}
+                      className={inputField('email', Boolean(errors.email))}
                     />
                     {errors.email && (
                       <p
                         id="contact-email-error"
                         role="alert"
-                        className="mt-2 text-[13px] text-red-300"
+                        className="mt-2 text-[0.9375rem] leading-[1.4] text-red-text"
                       >
                         {errors.email}
                       </p>
@@ -340,7 +363,7 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
                   <div>
                     <label
                       htmlFor="contact-organization"
-                      className="mb-2 block text-[13px] font-medium text-[#D4D4D4]"
+                      className="mb-2 block text-[0.9375rem] font-semibold text-label"
                     >
                       Organisation
                     </label>
@@ -352,16 +375,16 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
                       placeholder="University, lab, or company"
                       value={values.organization}
                       onChange={(e) => handleChange('organization', e.target.value)}
-                      className={inputBase}
+                      className={inputField('organization', false)}
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="contact-subject"
-                      className="mb-2 block text-[13px] font-medium text-[#D4D4D4]"
+                      className="mb-2 block text-[0.9375rem] font-semibold text-label"
                     >
-                      Subject <span className="text-[#3478E5]">*</span>
+                      Subject <span className="text-accent-text">*</span>
                     </label>
                     <input
                       id="contact-subject"
@@ -373,13 +396,13 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
                       placeholder="e.g. Research collaboration"
                       value={values.subject}
                       onChange={(e) => handleChange('subject', e.target.value)}
-                      className={`${inputBase} ${errors.subject ? 'border-red-400/70' : ''}`}
+                      className={inputField('subject', Boolean(errors.subject))}
                     />
                     {errors.subject && (
                       <p
                         id="contact-subject-error"
                         role="alert"
-                        className="mt-2 text-[13px] text-red-300"
+                        className="mt-2 text-[0.9375rem] leading-[1.4] text-red-text"
                       >
                         {errors.subject}
                       </p>
@@ -390,9 +413,9 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
                 <div className="mt-6">
                   <label
                     htmlFor="contact-message"
-                    className="mb-2 block text-[13px] font-medium text-[#D4D4D4]"
+                    className="mb-2 block text-[0.9375rem] font-semibold text-label"
                   >
-                    Message <span className="text-[#3478E5]">*</span>
+                    Message <span className="text-accent-text">*</span>
                   </label>
                   <textarea
                     id="contact-message"
@@ -404,13 +427,13 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
                     placeholder="Tell us about your research goal, challenge, or timeline."
                     value={values.message}
                     onChange={(e) => handleChange('message', e.target.value)}
-                    className={`${inputBase} resize-y ${errors.message ? 'border-red-400/70' : ''}`}
+                    className={`${inputField('message', Boolean(errors.message))} resize-y`}
                   />
                   {errors.message && (
                     <p
                       id="contact-message-error"
                       role="alert"
-                      className="mt-2 text-[13px] text-red-300"
+                      className="mt-2 text-[0.9375rem] leading-[1.4] text-red-text"
                     >
                       {errors.message}
                     </p>
@@ -421,10 +444,10 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
                 {submitState.kind === 'success' && (
                   <div
                     role="status"
-                    className="mt-6 flex items-start gap-3 border border-emerald-400/30 bg-emerald-950/30 p-4 text-[14px] leading-[1.6] text-emerald-100"
+                    className="mt-6 flex items-start gap-3 rounded-md border border-[rgba(52,199,89,0.35)] bg-[rgba(52,199,89,0.10)] p-4 text-[0.9375rem] leading-[1.5] text-green-text"
                   >
                     <CheckCircle2
-                      className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
+                      className="mt-0.5 h-4.5 w-4.5 shrink-0"
                       aria-hidden="true"
                     />
                     <p>{submitState.message}</p>
@@ -434,22 +457,22 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
                 {submitState.kind === 'unconfigured' && (
                   <div
                     role="alert"
-                    className="mt-6 border border-[#3478E5]/45 bg-[#3478E5]/10 p-5 text-[14px] leading-[1.6] text-[#E5EEFF]"
+                    className="mt-6 rounded-md border border-[rgba(52,120,229,0.35)] bg-[rgba(52,120,229,0.08)] p-5 text-[0.9375rem] leading-[1.5] text-label"
                   >
                     <div className="flex items-start gap-3">
                       <AlertCircle
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#4B8CF0]"
+                        className="mt-0.5 h-4.5 w-4.5 shrink-0 text-accent-text"
                         aria-hidden="true"
                       />
                       <div>
-                        <p className="font-semibold text-white">
+                        <p className="font-semibold text-label">
                           Direct Email Required
                         </p>
-                        <p className="mt-1.5 text-[#D0DDF5]">{submitState.message}</p>
+                        <p className="mt-1.5 text-label-2">{submitState.message}</p>
                         <div className="mt-4 flex flex-wrap gap-3">
                           <a
                             href={submitState.mailtoHref}
-                            className="inline-flex min-h-[42px] items-center gap-2 bg-white px-4 py-2 text-[13px] font-semibold text-black transition-colors hover:bg-[#3478E5] hover:text-white"
+                            className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-accent-fill px-4 text-[0.9375rem] font-semibold text-white transition-[transform,opacity] duration-150 active:scale-[0.97] active:opacity-85"
                           >
                             <span>Open in Email Client</span>
                             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -457,7 +480,7 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
                           <button
                             type="button"
                             onClick={handleCopySummary}
-                            className="inline-flex min-h-[42px] items-center gap-2 border border-white/25 px-4 py-2 text-[13px] font-medium text-white transition-colors hover:border-white hover:bg-white/10"
+                            className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-fill-2 px-4 text-[0.9375rem] font-semibold text-accent-text transition-[transform,opacity] duration-150 active:scale-[0.97] active:opacity-85"
                           >
                             {copied ? (
                               <>
@@ -480,10 +503,10 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
                 {submitState.kind === 'error' && (
                   <div
                     role="alert"
-                    className="mt-6 flex items-start gap-3 border border-red-400/35 bg-red-950/30 p-4 text-[14px] leading-[1.6] text-red-100"
+                    className="mt-6 flex items-start gap-3 rounded-md border border-[rgba(255,59,48,0.35)] bg-[rgba(255,59,48,0.10)] p-4 text-[0.9375rem] leading-[1.5] text-red-text"
                   >
                     <AlertCircle
-                      className="mt-0.5 h-4 w-4 shrink-0 text-red-300"
+                      className="mt-0.5 h-4.5 w-4.5 shrink-0"
                       aria-hidden="true"
                     />
                     <div>
@@ -491,7 +514,7 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
                       {submitState.mailtoHref && (
                         <a
                           href={submitState.mailtoHref}
-                          className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-white underline underline-offset-4 hover:text-[#4B8CF0]"
+                          className="mt-2 inline-flex items-center gap-1.5 font-semibold text-label underline underline-offset-2 hover:no-underline"
                         >
                           <span>Email {SITE_INFO.email} directly</span>
                           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -505,7 +528,7 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
                   <button
                     type="submit"
                     disabled={submitState.kind === 'submitting'}
-                    className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 bg-white px-7 py-3.5 text-[14px] font-semibold text-black transition-all duration-200 hover:bg-[#3478E5] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3478E5] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                    className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-md bg-accent-fill px-7 text-[1.0625rem] font-semibold text-white transition-[transform,opacity] duration-150 active:scale-[0.97] active:opacity-85 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                   >
                     <span>
                       {submitState.kind === 'submitting'
@@ -514,8 +537,8 @@ export default function ContactSection({ compactHeading = false }: ContactSectio
                     </span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
-                  <p className="text-[12px] text-[#8A8A8A]">
-                    Required fields marked <span className="text-[#3478E5]">*</span>
+                  <p className="text-[0.8125rem] text-label-2">
+                    Required fields marked <span className="text-accent-text">*</span>
                   </p>
                 </div>
               </form>
