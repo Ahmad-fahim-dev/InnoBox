@@ -3,6 +3,7 @@ import './globals.css';
 import MotionProvider from '@/components/MotionProvider';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { ThemeProvider } from '@/components/ThemeSwitch';
 import { getSiteUrl } from '@/lib/site-url';
 
 export const metadata: Metadata = {
@@ -49,9 +50,39 @@ export const viewport: Viewport = {
   ],
 };
 
+/* Applies the saved Light / Dark / System choice before the first paint so
+   there is no flash of the wrong appearance (skill: respect the visitor's
+   explicit choice). It mirrors components/ThemeSwitch.tsx: a saved Light or
+   Dark pins data-theme and pins both browser-bar metas; anything else
+   (System, first visit, or a private-mode storage error) clears data-theme
+   and restores the media-scoped theme-color pair so the browser follows the
+   OS natively. try/catch keeps private browsing safe. */
+const themeBootstrapScript = `(function () {
+  try {
+    var theme = localStorage.getItem('innobox-theme');
+    var resolved = theme === 'light' || theme === 'dark' ? theme : null;
+    if (resolved) {
+      document.documentElement.setAttribute('data-theme', resolved);
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    var metas = document.querySelectorAll('meta[name="theme-color"]');
+    for (var i = 0; i < metas.length; i++) {
+      var side = (metas[i].getAttribute('media') || '').indexOf('dark') !== -1 ? 'dark' : 'light';
+      var color = resolved === 'dark' ? '#000000'
+        : resolved === 'light' ? '#f2f2f7'
+        : side === 'dark' ? '#000000' : '#f2f2f7';
+      metas[i].setAttribute('content', color);
+    }
+  } catch (error) {}
+})();`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB">
+    <html lang="en-GB" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
+      </head>
       <body suppressHydrationWarning className="min-h-screen bg-bg font-sans text-label antialiased">
         <MotionProvider>
           <a
@@ -60,7 +91,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           >
             Skip to main content
           </a>
-          <Navbar />
+          <ThemeProvider>
+            <Navbar />
+          </ThemeProvider>
           <main id="main-content" className="min-h-screen bg-bg">
             {children}
           </main>

@@ -1,6 +1,18 @@
 @import "tailwindcss";
 
 /*
+ * Tailwind dark: utilities follow the visitor's explicit Light / Dark / System
+ * choice, not just the OS setting. "System" leaves data-theme unset and the
+ * prefers-color-scheme branch below takes over.
+ */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) { @slot; }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]) *) { @slot; }
+  }
+}
+
+/*
  * InnoBox design tokens.
  * Semantic names follow Apple's system-color naming (color.md › Platform considerations);
  * values for label-2 / separator / fills follow the apple-design-skill web tokens
@@ -11,44 +23,49 @@
 :root {
   color-scheme: light dark;
 
+  /* Every colour token is defined exactly once as light-dark(light, dark); the
+     visitor's choice (below) picks the side via color-scheme. Theme selectors
+     never redefine a colour token, so the prefers-contrast and
+     prefers-reduced-transparency media overrides keep winning the cascade. */
+
   /* Backgrounds */
-  --bg: #ffffff;                                  /* systemBackground */
-  --bg-2: #f2f2f7;                                /* secondarySystemBackground */
-  --bg-grouped: #f2f2f7;                          /* systemGroupedBackground */
-  --bg-cell: #ffffff;                             /* secondarySystemGroupedBackground */
-  --bg-elevated: #f2f2f7;                         /* solid fill replacing glass */
-  --bg-inset: rgba(120, 120, 128, 0.08);          /* field fill on cells */
+  --bg: light-dark(#ffffff, #000000);             /* systemBackground */
+  --bg-2: light-dark(#f2f2f7, #1c1c1e);           /* secondarySystemBackground */
+  --bg-grouped: light-dark(#f2f2f7, #000000);     /* systemGroupedBackground */
+  --bg-cell: light-dark(#ffffff, #1c1c1e);        /* secondarySystemGroupedBackground */
+  --bg-elevated: light-dark(#f2f2f7, #1c1c1e);    /* solid fill replacing glass */
+  --bg-inset: light-dark(rgba(120, 120, 128, 0.08), rgba(120, 120, 128, 0.24));
 
   /* Text */
-  --label: #000000;                               /* primary label */
-  --label-2: rgba(60, 60, 67, 0.73);              /* secondary label, 4.5:1+ */
-  --label-3: rgba(60, 60, 67, 0.3);               /* decoration only, never text */
-  --label-4: rgba(60, 60, 67, 0.18);
-  --placeholder: rgba(60, 60, 67, 0.76);          /* field hints, 4.5:1+ */
-  --separator: rgba(60, 60, 67, 0.29);
+  --label: light-dark(#000000, #ffffff);          /* primary label */
+  --label-2: light-dark(rgba(60, 60, 67, 0.73), rgba(235, 235, 245, 0.6));  /* 4.5:1+ both sides */
+  --label-3: light-dark(rgba(60, 60, 67, 0.3), rgba(235, 235, 245, 0.3));   /* decoration only, never text */
+  --label-4: light-dark(rgba(60, 60, 67, 0.18), rgba(235, 235, 245, 0.16));
+  --placeholder: light-dark(rgba(60, 60, 67, 0.76), rgba(235, 235, 245, 0.6));  /* field hints, 4.5:1+ */
+  --separator: light-dark(rgba(60, 60, 67, 0.29), rgba(84, 84, 88, 0.6));
 
   /* Fills */
-  --fill: rgba(120, 120, 128, 0.2);
-  --fill-2: rgba(120, 120, 128, 0.12);            /* tinted control fill */
-  --fill-3: rgba(120, 120, 128, 0.08);
+  --fill: light-dark(rgba(120, 120, 128, 0.2), rgba(120, 120, 128, 0.36));
+  --fill-2: light-dark(rgba(120, 120, 128, 0.12), rgba(120, 120, 128, 0.24));  /* tinted control fill */
+  --fill-3: light-dark(rgba(120, 120, 128, 0.08), rgba(120, 120, 128, 0.18));
 
   /* Brand accent (InnoBox blue). Never used for small text on its own. */
   --accent: #3478e5;
   --accent-fill: #2a6bd1;                         /* prominent button bg; white text 5.09:1 */
-  --accent-text: #1f5cbf;                         /* accent as text; 5.63:1+ on grouped bgs */
+  --accent-text: light-dark(#1f5cbf, #5c9dff);    /* accent as text; 5.63:1+ light, 6.26:1+ dark */
 
   /* Signals */
   --red: #ff3b30;
   --red-fill: #de332a;                            /* destructive bg; white text 4.5:1+ */
-  --red-text: #c2261d;                            /* error text on cell: 5.85:1 */
+  --red-text: light-dark(#c2261d, #ff8a80);       /* error text: 5.85:1 light, 7.45:1 dark */
   --green: #34c759;
-  --green-text: #1d7a35;                          /* success text on cell: 5.40:1 */
+  --green-text: light-dark(#1d7a35, #30d158);     /* success text: 5.40:1 light, 8.42:1 dark */
   --gray: #8e8e93;
 
   /* Glass (navigation layer only) */
-  --glass-bg: rgba(255, 255, 255, 0.55);
-  --glass-border: rgba(255, 255, 255, 0.6);
-  --glass-highlight: rgba(255, 255, 255, 0.7);
+  --glass-bg: light-dark(rgba(255, 255, 255, 0.55), rgba(30, 30, 32, 0.55));
+  --glass-border: light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.12));
+  --glass-highlight: light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.12));
   --glass-blur: 24px;
 
   /* Radii (skill suggestion) */
@@ -69,53 +86,29 @@
   --scrim: rgba(0, 0, 0, 0.55);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #000000;
-    --bg-2: #1c1c1e;
-    --bg-grouped: #000000;
-    --bg-cell: #1c1c1e;
-    --bg-elevated: #1c1c1e;
-    --bg-inset: rgba(120, 120, 128, 0.24);
-
-    --label: #ffffff;
-    --label-2: rgba(235, 235, 245, 0.6);          /* 4.5:1+ on dark bgs */
-    --label-3: rgba(235, 235, 245, 0.3);
-    --label-4: rgba(235, 235, 245, 0.16);
-    --placeholder: rgba(235, 235, 245, 0.6);
-    --separator: rgba(84, 84, 88, 0.6);
-
-    --fill: rgba(120, 120, 128, 0.36);
-    --fill-2: rgba(120, 120, 128, 0.24);
-    --fill-3: rgba(120, 120, 128, 0.18);
-
-    --accent-text: #5c9dff;                       /* 6.26:1+ on dark bgs */
-    --red-text: #ff8a80;                          /* 7.45:1 on dark cell */
-    --green-text: #30d158;                        /* 8.42:1 on dark cell */
-
-    --glass-bg: rgba(30, 30, 32, 0.55);
-    --glass-border: rgba(255, 255, 255, 0.12);
-    --glass-highlight: rgba(255, 255, 255, 0.12);
-  }
+/* The visitor's appearance choice, written by components/ThemeSwitch.tsx:
+   "System" removes the attribute so prefers-color-scheme decides; Light and
+   Dark pin color-scheme, which the light-dark() tokens above (and native form
+   controls, scrollbars) follow. These rules set only color-scheme — never a
+   colour token — so the media-query overrides below stay in control. */
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
-/* Increased contrast: raise secondary labels and separators (web-build.md) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Increased contrast: raise secondary labels and separators (web-build.md).
+   light-dark() keeps each override aligned with whichever appearance the
+   visitor has active — System, Light or Dark. */
 @media (prefers-contrast: more) {
   :root {
-    --label-2: rgba(60, 60, 67, 0.8);
-    --label-3: rgba(60, 60, 67, 0.7);
-    --placeholder: rgba(60, 60, 67, 0.9);
-    --separator: rgba(60, 60, 67, 0.7);
-    --accent-text: #174a9e;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --label-2: rgba(235, 235, 245, 0.8);
-      --label-3: rgba(235, 235, 245, 0.7);
-      --placeholder: rgba(235, 235, 245, 0.8);
-      --separator: rgba(235, 235, 245, 0.5);
-      --accent-text: #85b3ff;
-    }
+    --label-2: light-dark(rgba(60, 60, 67, 0.8), rgba(235, 235, 245, 0.8));
+    --label-3: light-dark(rgba(60, 60, 67, 0.7), rgba(235, 235, 245, 0.7));
+    --placeholder: light-dark(rgba(60, 60, 67, 0.9), rgba(235, 235, 245, 0.8));
+    --separator: light-dark(rgba(60, 60, 67, 0.7), rgba(235, 235, 245, 0.5));
+    --accent-text: light-dark(#174a9e, #85b3ff);
   }
 }
 
@@ -182,6 +175,23 @@ html {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* Short colour cross-fade while switching appearance. ThemeSwitch applies
+   html.theme-switching for ~220 ms only around an explicit switch, so page
+   load never animates, and reduced motion turns it off entirely. */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-switching,
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition:
+      background-color 0.2s var(--ease-standard),
+      color 0.2s var(--ease-standard),
+      border-color 0.2s var(--ease-standard),
+      fill 0.2s var(--ease-standard),
+      stroke 0.2s var(--ease-standard) !important;
   }
 }
 

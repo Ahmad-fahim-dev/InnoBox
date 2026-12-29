@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import BrandLogo from '@/components/BrandLogo';
+import { ThemeMenuButton, ThemeSegmented } from '@/components/ThemeSwitch';
 import { NAV_LINKS } from '@/lib/innobox-data';
 
 /**
@@ -106,6 +107,8 @@ export default function Navbar() {
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
 
+          <ThemeMenuButton />
+
           <button
             ref={toggleRef}
             type="button"
@@ -165,6 +168,9 @@ export default function Navbar() {
                 <span>Let&apos;s Talk</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
+            </div>
+            <div className="mt-4 border-t border-separator pt-4">
+              <ThemeSegmented />
             </div>
           </motion.nav>
         )}
