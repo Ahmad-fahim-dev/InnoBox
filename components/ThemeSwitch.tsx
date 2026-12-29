@@ -93,6 +93,28 @@ function syncBrowserBar(choice: ThemeChoice) {
   });
 }
 
+/**
+ * Keeps exactly one theme-color meta per side (light / dark).
+ *
+ * The no-flash bootstrap rewrites the meta contents before first paint, and
+ * React recovers the "changed" head elements during hydration by rendering
+ * fresh ones, which leaves one duplicate meta behind. Dropping duplicates
+ * keeps the browser bar reading a single value per side. Attribute updates
+ * from syncBrowserBar alone do not retrigger that recovery, so this only
+ * needs to watch childList.
+ */
+function dedupeThemeColorMetas() {
+  const seen = new Set<string>();
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+    const side = (meta.getAttribute('media') || '').includes('dark') ? 'dark' : 'light';
+    if (seen.has(side)) {
+      meta.remove();
+    } else {
+      seen.add(side);
+    }
+  });
+}
+
 /** Applies the choice to the document and the browser-bar colour. */
 function applyTheme(choice: ThemeChoice, animate: boolean) {
   const root = document.documentElement;
@@ -148,6 +170,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     applyTheme(theme, false);
+
+    // React's head recovery can also run after this effect (metadata arrives
+    // through a suspended boundary), so keep watching and deduplicating until
+    // the component unmounts. childList mutations are rare after load, which
+    // keeps this observer effectively free.
+    dedupeThemeColorMetas();
+    const observer = new MutationObserver(dedupeThemeColorMetas);
+    observer.observe(document.head, { childList: true });
+    return () => observer.disconnect();
   }, [theme]);
 
   return <>{children}</>;
