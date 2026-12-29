@@ -65,6 +65,9 @@ const themeBootstrapScript = `(function () {
       document.documentElement.setAttribute('data-theme', resolved);
     } else {
       document.documentElement.removeAttribute('data-theme');
+      if (theme !== null) {
+        try { localStorage.removeItem('innobox-theme'); } catch (error) {}
+      }
     }
     var metas = document.querySelectorAll('meta[name="theme-color"]');
     for (var i = 0; i < metas.length; i++) {
